@@ -62,7 +62,7 @@ async def mailbox(client,message):
                 refreshrply='You a message from '+from_msg+'\n\nSubject : '+subject
                 await message.edit_message_text(refreshrply,
                                                 reply_markup=msg_buttons)
-        except:
+        except Exception:
             await message.answer('No messages were received..\nin your Mailbox '+email)
     elif response=='view_msg':
         msg =re.get("https://www.1secmail.com/api/v1/?action=readMessage&login=" + email[:email.find("@")] + "&domain=" + email[email.find("@") + 1:] + "&id=" + idnum).json()
@@ -70,15 +70,14 @@ async def mailbox(client,message):
         from_mail=msg['from']
         date=msg['date']
         subjectt=msg['subject']
+        attachments=None
         try:
-          attachments=msg['attachments'][0]
-        except:
+            attachments=msg['attachments'][0]
+        except Exception:
             pass
         body=msg['body']
         mailbox_view='ID No : '+idnum+'\nFrom : '+from_mail+'\nDate : '+date+'\nSubject : '+subjectt+'\nmessage : \n'+body
-        await message.edit_message_text(mailbox_view,reply_markup=buttons)
-        mailbox_view='ID No : '+idnum+'\nFrom : '+from_mail+'\nDate : '+date+'\nSubject : '+subjectt+'\nmessage : \n'+body
-        if attachments == "[]":
+        if attachments is None:
             await message.edit_message_text(mailbox_view,reply_markup=buttons)
             await message.answer("No Messages Were Recieved..", show_alert=True)
         else:
